@@ -90,6 +90,8 @@ function ctx(room, tok) {
       check();
       if (screen.kind === 'scores') {
         const r = [...room.players].sort((a, b) => b.score - a.score);
+        const hot = hotPlayer(room, r);
+        if (hot) screen = { ...screen, hot };
         if (r.length > 1 && r[0].score >= 1000 && r[0].score >= 2 * Math.max(1, r[1].score)) screen = { ...screen, meme: 'win', long: true, leader: r[0].name };
       }
       await step(room, screen, {}, secs); check();
@@ -97,12 +99,24 @@ function ctx(room, tok) {
   };
   return g;
 }
+// who is on a hot streak: leading two scoreboards in a row, or the round's runaway top scorer
+function hotPlayer(room, ranked) {
+  const gains = room.players.map(p => ({ n: p.name, g: p.score - (room.snap?.[p.id] ?? 0) })).sort((a, b) => b.g - a.g);
+  room.snap = Object.fromEntries(room.players.map(p => [p.id, p.score]));
+  const lead = ranked.length > 1 && ranked[0].score > ranked[1].score && ranked[0].score > 0 ? ranked[0].name : null;
+  room.leadRun = lead && lead === room.lastLead ? (room.leadRun || 1) + 1 : 1;
+  room.lastLead = lead;
+  if (lead && room.leadRun >= 2) return lead;
+  if (gains.length > 1 && gains[0].g > 0 && gains[0].g >= 1.5 * Math.max(1, gains[1].g)) return gains[0].n;
+  return null;
+}
 async function runGame(room) {
   cancel(room);
   const tok = room.token;
   const game = GAMES[room.game];
   room.players = room.players.filter(p => p.connected);
   room.players.forEach(p => (p.score = 0));
+  room.snap = {}; room.lastLead = null; room.leadRun = 0;
   room.phase = 'play';
   const g = ctx(room, tok);
   try {
@@ -112,7 +126,7 @@ async function runGame(room) {
     room.phase = 'end';
     clearTimeout(room.timer);
     const ranked = [...room.players].sort((a, b) => b.score - a.score), last = ranked[ranked.length - 1];
-    room.cur = { id: ++room.seq, screen: { kind: 'end', cue: 'winner', vo: 'winner', loser: ranked.length > 1 && last.score < ranked[0].score ? last.name : null }, tasks: {}, resp: {}, over: true, deadline: 0 };
+    room.cur = { id: ++room.seq, screen: { kind: 'end', cue: 'winner', vo: 'winner', hot: ranked[0]?.score > 0 ? ranked[0].name : null, loser: ranked.length > 1 && last.score < ranked[0].score ? last.name : null }, tasks: {}, resp: {}, over: true, deadline: 0 };
     sync(room);
   } catch (e) {
     if (e === CANCEL) return;
@@ -213,6 +227,7 @@ io.on('connection', socket => {
     if (!r || r.key !== key) return cb?.({ ok: false });
     room = r; isHost = true; room.host = socket.id; clearTimeout(room.reaper);
     cb?.({ ok: true }); sync(room);
+    room.players.forEach(p => p.sound && socket.emit('psound', { name: p.name, data: p.sound }));
   });
   socket.on('host:pick', host(id => { if (!GAMES[id]) return; cancel(room); room.game = id; room.phase = 'lobby'; sync(room); }));
   socket.on('host:menu', host(() => { cancel(room); room.phase = 'menu'; room.game = null; sync(room); }));
@@ -238,7 +253,7 @@ io.on('connection', socket => {
     sync(room); checkDone(room);
   }));
 
-  socket.on('player:join', ({ code, name, pid, avatar } = {}, cb) => {
+  socket.on('player:join', ({ code, name, pid, avatar, sound } = {}, cb) => {
     const r = rooms.get(clean(code, 4).toUpperCase());
     if (!r) return cb?.({ ok: false, error: 'No game with that code. Check the big screen.' });
     pid = clean(pid, 64) || crypto.randomUUID();
@@ -251,9 +266,11 @@ io.on('connection', socket => {
       if (r.players.some(x => x.name.toLowerCase() === name.toLowerCase())) return cb?.({ ok: false, error: 'Someone already took that name.' });
       const used = r.players.map(x => x.color);
       p = { id: pid, name, score: 0, color: COLORS.find(c => !used.includes(c)) || '#fff' };
-      if (Number.isInteger(avatar) && avatar >= 0 && avatar < 12) p.avatar = avatar;
       r.players.push(p);
     }
+    if (Number.isInteger(avatar) && ((avatar >= 0 && avatar < 12) || (avatar >= 1000 && avatar < 1900))) p.avatar = avatar;
+    const snd = typeof sound === 'string' && /^data:audio\/[\w.+-]+(;[\w=.+-]+)*;base64,[A-Za-z0-9+/=]+$/.test(sound) && sound.length <= 90000 ? sound : null;
+    if (snd !== (p.sound || null)) { p.sound = snd; if (r.host) io.to(r.host).emit('psound', { name: p.name, data: snd }); }
     if (p.socket && p.socket !== socket.id) io.to(p.socket).emit('kicked', 'Opened on another device.');
     p.socket = socket.id; p.connected = true; p.last = null;
     room = r; player = p;

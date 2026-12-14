@@ -107,7 +107,7 @@ body[data-theme=hub]::after{width:46vw;height:46vw;left:-16vw;bottom:-22vw;borde
       <form id="joinForm" style="display:grid;gap:12px">
         <input id="code" maxlength="4" placeholder="ROOM CODE" autocomplete="off" autocapitalize="characters" aria-label="Room code">
         <input id="name" maxlength="12" placeholder="Your name" autocomplete="nickname" aria-label="Your name">
-        <p class="pickl">Pick your blob</p><div id="blobPick"></div>
+        <p class="pickl">Make your blob</p><div id="blobPick"></div><div id="soundPick"></div>
         <button class="btn" type="submit">Play</button>
         <p class="err" id="joinErr" role="alert"></p>
       </form>
@@ -699,6 +699,26 @@ html.lock,html.lock body{height:100%;overflow:hidden}
 .bopt svg{animation:none}
 .bopt.on svg{animation:bob 1.6s ease-in-out infinite}
 .pview{display:grid;gap:14px}
+.bmaker{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}
+.bprev{width:96px;height:96px;border-radius:24px;background:rgba(127,127,127,.12);display:grid;place-items:center}
+.bprev svg{width:80px;height:80px}.bounce1{animation:bnc1 .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bnc1{0%{transform:scale(.8)}100%{transform:scale(1)}}
+.brows{display:grid;gap:8px}.brow{display:grid;gap:4px}
+.blab{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.bopts{display:flex;flex-wrap:wrap;gap:6px}
+.bopt.sm{width:34px;height:34px;padding:4px;border-radius:10px;border:2px solid transparent;background:rgba(127,127,127,.14);color:var(--ink);cursor:pointer}
+.bopt.sm svg{width:100%;height:100%}.bopt.sm.on{border-color:var(--acc);background:rgba(127,127,127,.28)}
+.bsw{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;padding:0}
+.bsw.on{outline:3px solid var(--acc);outline-offset:2px}
+.smaker{display:grid;gap:6px}.srow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sbtn{min-height:36px;padding:6px 12px;border-radius:12px;border:1.5px solid rgba(127,127,127,.4);background:rgba(127,127,127,.12);color:var(--ink);font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.sbtn.rec::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff4d6d;margin-right:6px;vertical-align:1px}
+.sbtn:disabled{opacity:.6}.sstat{font-size:13px;color:var(--muted);font-weight:700}
+.bar.hot{filter:drop-shadow(0 0 18px rgba(255,170,60,.7))}
+.bar.hot .fill::after{content:'ON FIRE';margin-left:auto;margin-right:10px;font-size:.6em;font-weight:900;letter-spacing:.08em;background:#ff7a1a;color:#fff;padding:3px 8px;border-radius:999px}
+.bar.hot .bb{animation:hotb .35s ease-in-out infinite alternate}
+@keyframes hotb{to{transform:translateY(-6px) scale(1.12)}}
+.talk{animation:talk .18s ease-in-out 10 alternate!important}@keyframes talk{from{transform:scale(1,1)}to{transform:scale(1.18,.86) translateY(3px)}}
 .bigpick{display:flex;align-items:center;gap:18px;width:100%;text-align:left;padding:22px 24px;border-radius:24px;border:0;cursor:pointer;font:inherit;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 10px 0 rgba(0,0,0,.18),0 18px 40px rgba(0,0,0,.25);transition:transform .15s,box-shadow .15s}
 .bigpick.alt{background:linear-gradient(135deg,#1b1f3b,#3a3f75)}
 .bigpick:hover{transform:translateY(-3px)}.bigpick:active{transform:translateY(5px);box-shadow:0 4px 0 rgba(0,0,0,.18),0 8px 20px rgba(0,0,0,.2)}
@@ -1031,7 +1051,9 @@ body:not([data-theme=bluff]):not([data-theme=split]):not([data-theme=likely]):no
 /* ===== Esc menu ===== */
 #pmenu{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(5,5,12,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:fadein .3s both;padding:20px}
 .pcardm{width:min(980px,100%);max-height:100%;overflow:auto;background:#14141d;color:#f5f4fa;border-radius:32px;padding:30px;display:grid;gap:22px;box-shadow:0 60px 120px -40px #000,inset 0 1px 0 rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.1);animation:pop .5s var(--ease) both;font-family:'Manrope',system-ui,sans-serif}
-.pcardm .btn.ghost{color:#f5f4fa}
+.pcardm .btn.ghost{color:#f5f4fa!important;background:rgba(255,255,255,.08)!important;border:1.5px solid rgba(255,255,255,.28)!important;box-shadow:none!important;opacity:1!important}
+.pcardm .btn.ghost:hover{background:rgba(255,255,255,.16)!important;border-color:rgba(255,255,255,.5)!important}
+.pcardm .btn.ghost.danger{color:#ff9aa8!important;border-color:rgba(255,120,140,.45)!important}
 .phead{display:flex;align-items:center;gap:16px}
 .phead h2{font-family:'Unbounded',sans-serif;font-size:34px;color:#fff;text-shadow:none!important;flex:1}
 .phead .sub{color:#8e8ca3}
@@ -1290,6 +1312,10 @@ const BLOB_SHAPES = [
   'M50 6C66 22 88 40 86 64C84 84 68 94 50 94C32 94 14 84 14 64C14 40 34 22 50 6Z',
   'M52 10C70 8 80 22 88 36C96 52 90 70 80 82C68 94 46 96 30 88C14 80 6 62 10 46C14 28 32 12 52 10Z',
   'M50 8C72 8 88 26 88 50V86L78 80L68 90L58 82L48 92L38 82L28 90L20 82L12 88V50C12 26 28 8 50 8Z',
+  'M50 4L60 18L76 12L78 30L94 36L84 50L94 64L78 70L76 88L60 82L50 96L40 82L24 88L22 70L6 64L16 50L6 36L22 30L24 12L40 18Z',
+  'M30 12H70Q90 12 90 32V70Q90 92 68 92H32Q10 92 10 70V32Q10 12 30 12Z',
+  'M50 10C58 10 62 18 62 26C74 22 88 30 88 46C88 60 80 66 74 68C84 74 88 82 82 90H18C12 82 16 74 26 68C20 66 12 60 12 46C12 30 26 22 38 26C38 18 42 10 50 10Z',
+  'M50 6C62 6 70 20 82 26C94 32 94 54 86 68C78 82 66 94 50 94C34 94 22 82 14 68C6 54 6 32 18 26C30 20 38 6 50 6Z',
 ];
 const BLOB_FACES = [
   '<circle cx="38" cy="46" r="5.5" fill="#1b1430"/><circle cx="62" cy="46" r="5.5" fill="#1b1430"/><circle cx="40" cy="44" r="1.8" fill="#fff"/><circle cx="64" cy="44" r="1.8" fill="#fff"/><path d="M40 62q10 9 20 0" stroke="#1b1430" stroke-width="4" fill="none" stroke-linecap="round"/>',
@@ -1298,23 +1324,91 @@ const BLOB_FACES = [
   '<circle cx="38" cy="46" r="5.5" fill="#1b1430"/><path d="M56 47q6-5 12 0" stroke="#1b1430" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M40 60q10 8 20 0" stroke="#1b1430" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M52 64q4 9 9 2" fill="#ff6b8b" stroke="#1b1430" stroke-width="2"/>',
 ];
 const BLOB_COLORS = ['#ff6fae', '#ffd23f', '#4dd6c1', '#8ec5ff', '#c9a7ff', '#ff8a3d', '#7ef29a', '#ff6b6b', '#6be0ff', '#ffb3d1', '#b6f06b', '#f2c48d'];
+const PICK_COLORS = ['#ff6fae', '#ff6b6b', '#ff8a3d', '#ffd23f', '#b6f06b', '#7ef29a', '#4dd6c1', '#6be0ff', '#8ec5ff', '#5b7cff', '#c9a7ff', '#a259ff', '#ffb3d1', '#f2c48d', '#f5f5f5', '#5a5a6e'];
+// custom blobs are stored as 1000 + shape*100 + face*20 + colour (old 0-11 presets still work)
+const blobCode = (sh, fa, co) => 1000 + sh * 100 + fa * 20 + co;
+const blobParts = id => { const x = id - 1000; return { sh: Math.floor(x / 100) % BLOB_SHAPES.length, fa: Math.floor((x % 100) / 20) % BLOB_FACES.length, co: (x % 20) % PICK_COLORS.length }; };
 function blobSVG(id) {
-  id = ((+id % 12) + 12) % 12;
-  const shape = BLOB_SHAPES[id % 4], face = BLOB_FACES[(id + Math.floor(id / 4)) % 4], col = BLOB_COLORS[id];
+  let shape, face, col;
+  if (+id >= 1000) { const b = blobParts(+id); shape = BLOB_SHAPES[b.sh]; face = BLOB_FACES[b.fa]; col = PICK_COLORS[b.co]; }
+  else { id = ((+id % 12) + 12) % 12; shape = BLOB_SHAPES[id % 4]; face = BLOB_FACES[(id + Math.floor(id / 4)) % 4]; col = BLOB_COLORS[id]; }
   return `<svg viewBox="0 0 100 100" class="blob"><path d="${shape}" fill="rgba(0,0,0,.18)" transform="translate(2 5)"/><path d="${shape}" fill="${col}"/><path d="${shape}" fill="url(#bsh)" opacity=".5"/><ellipse cx="34" cy="26" rx="12" ry="6" fill="#fff" opacity=".45" transform="rotate(-20 34 26)"/>${face}</svg>`;
 }
 const blobEl = (id, cls = 'av') => { const s = h('span', { class: cls + ' isblob' }); s.innerHTML = blobSVG(id); return s; };
 // one shared gradient for the blob shading
 document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="bsh" cx=".7" cy=".8" r=".8"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs></svg>');
-let myBlob = Number.isInteger(store.get('pl:blob')) ? store.get('pl:blob') : Math.floor(Math.random() * 12);
+let myBlob = store.get('pl:blob');
+if (!Number.isInteger(myBlob) || myBlob < 1000) myBlob = blobCode(Math.floor(Math.random() * BLOB_SHAPES.length), Math.floor(Math.random() * BLOB_FACES.length), Math.floor(Math.random() * PICK_COLORS.length));
 function blobPicker() {
-  const wrap = h('div', { class: 'bpick', role: 'radiogroup', 'aria-label': 'Pick your blob' });
-  for (let i = 0; i < 12; i++) {
-    const b = h('button', { type: 'button', class: 'bopt' + (i === myBlob ? ' on' : ''), role: 'radio', 'aria-checked': String(i === myBlob), 'aria-label': 'Blob ' + (i + 1), onclick: () => { myBlob = i; store.set('pl:blob', i); wrap.querySelectorAll('.bopt').forEach((x, k) => { x.classList.toggle('on', k === i); x.setAttribute('aria-checked', String(k === i)); }); } });
-    b.innerHTML = blobSVG(i);
-    wrap.append(b);
-  }
+  const b = blobParts(myBlob), wrap = h('div', { class: 'bmaker' });
+  const prev = h('div', { class: 'bprev' });
+  const rows = h('div', { class: 'brows' });
+  const draw = () => {
+    myBlob = blobCode(b.sh, b.fa, b.co); store.set('pl:blob', myBlob);
+    prev.innerHTML = blobSVG(myBlob); prev.firstChild.classList.add('bounce1');
+    rows.querySelectorAll('[data-k]').forEach(x => { const on = +x.dataset.v === b[x.dataset.k]; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
+  };
+  const row = (label, k, n, make) => h('div', { class: 'brow', role: 'radiogroup', 'aria-label': label }, h('span', { class: 'blab' }, label),
+    h('div', { class: 'bopts bo-' + k }, Array.from({ length: n }, (_, v) => { const o = make(v); o.dataset.k = k; o.dataset.v = v; o.setAttribute('role', 'radio'); o.addEventListener('click', () => { b[k] = v; draw(); }); return o; })));
+  const mini = (svgInner) => { const o = h('button', { type: 'button', class: 'bopt sm' }); o.innerHTML = svgInner; return o; };
+  rows.append(
+    row('Shape', 'sh', BLOB_SHAPES.length, v => { const o = mini(`<svg viewBox="0 0 100 100"><path d="${BLOB_SHAPES[v]}" fill="currentColor"/></svg>`); o.setAttribute('aria-label', 'Shape ' + (v + 1)); return o; }),
+    row('Colour', 'co', PICK_COLORS.length, v => { const o = h('button', { type: 'button', class: 'bsw', style: `background:${PICK_COLORS[v]}`, 'aria-label': 'Colour ' + (v + 1) }); return o; }),
+    row('Face', 'fa', BLOB_FACES.length, v => { const o = mini(`<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="44" fill="#fff" opacity=".9"/>${BLOB_FACES[v]}</svg>`); o.setAttribute('aria-label', 'Face ' + (v + 1)); return o; }));
+  wrap.append(prev, rows); draw();
   return wrap;
+}
+
+// ---------- blob sound: a 2-second clip that plays when you're on a hot streak ----------
+let mySound = store.get('pl:sound') || null;
+function soundMaker() {
+  const box = h('div', { class: 'smaker' });
+  const status = h('span', { class: 'sstat' });
+  const file = h('input', { type: 'file', accept: 'audio/*', class: 'hidden' });
+  const btnRec = h('button', { type: 'button', class: 'sbtn rec' }, 'Record');
+  const btnUp = h('button', { type: 'button', class: 'sbtn' }, 'Upload');
+  const btnPlay = h('button', { type: 'button', class: 'sbtn', 'aria-label': 'Play my sound' }, '▶');
+  const btnDel = h('button', { type: 'button', class: 'sbtn', 'aria-label': 'Remove my sound' }, '✕');
+  const refresh = (msg) => { btnPlay.classList.toggle('hidden', !mySound); btnDel.classList.toggle('hidden', !mySound); status.textContent = msg || (mySound ? 'Sound ready' : 'Optional · 2 sec'); };
+  const save = url => { if (url.length > 90000) return refresh('Too big, try a shorter sound'); mySound = url; store.set('pl:sound', url); refresh('Sound ready'); new Audio(url).play().catch(() => {}); };
+  const toUrl = blob => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
+  const pickType = () => ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg'].find(t => window.MediaRecorder?.isTypeSupported?.(t)) || '';
+  const recordStream = (stream, ms, stop) => new Promise((ok, no) => {
+    const type = pickType(), rec = new MediaRecorder(stream, type ? { mimeType: type, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 }), parts = [];
+    rec.ondataavailable = e => e.data.size && parts.push(e.data);
+    rec.onstop = () => { stop?.(); ok(new Blob(parts, { type: rec.mimeType || type || 'audio/webm' })); };
+    rec.onerror = no; rec.start(); setTimeout(() => rec.state !== 'inactive' && rec.stop(), ms);
+  });
+  btnRec.onclick = async () => {
+    if (!window.MediaRecorder || !navigator.mediaDevices?.getUserMedia) return refresh('Recording not supported here, try Upload');
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { return refresh('Allow the microphone to record'); }
+    btnRec.disabled = true; let n = 2; refresh('Recording… ' + n); const t = setInterval(() => refresh('Recording… ' + (--n)), 1000);
+    try { const blob = await recordStream(stream, 2000, () => stream.getTracks().forEach(x => x.stop())); clearInterval(t); save(await toUrl(blob)); }
+    catch { clearInterval(t); refresh('Recording failed, try again'); }
+    btnRec.disabled = false;
+  };
+  btnUp.onclick = () => file.click();
+  file.onchange = async () => {
+    const f = file.files[0]; file.value = ''; if (!f) return;
+    refresh('Cutting to 2 sec…');
+    try {
+      const AC2 = window.AudioContext || window.webkitAudioContext, c = new AC2();
+      const buf = await c.decodeAudioData(await f.arrayBuffer());
+      if (window.MediaRecorder) {
+        const src = c.createBufferSource(), dest = c.createMediaStreamDestination(); src.buffer = buf; src.connect(dest);
+        const len = Math.min(2, buf.duration) * 1000; src.start();
+        const blob = await recordStream(dest.stream, len + 80, () => { try { src.stop(); } catch {} c.close(); });
+        save(await toUrl(blob));
+      } else if (f.size < 60000) { save(await toUrl(f)); c.close(); }
+      else { c.close(); refresh('That file is too big'); }
+    } catch { refresh("Couldn't read that file"); }
+  };
+  btnPlay.onclick = () => mySound && new Audio(mySound).play().catch(() => {});
+  btnDel.onclick = () => { mySound = null; store.set('pl:sound', null); refresh(); };
+  box.append(h('span', { class: 'blab' }, 'Your sound'), h('div', { class: 'srow' }, btnRec, btnUp, btnPlay, btnDel, status), file);
+  refresh();
+  return box;
 }
 
 // ---------- game-show intro: blob characters act out the rules ----------
@@ -1420,6 +1514,7 @@ const INTRO = {
   ],
 };
 let introRun = null, lastWhere;
+const SOUNDS = {};
 function showIntro(box, st) {
   if (!INTRO[st.game]) return;
   if (introRun && introRun.step === st.step) { introRun.box = box; drawIntro(); return; }
@@ -1536,6 +1631,7 @@ function credits(light) {
 }
 $('#homeMark').replaceChildren(logo('party', 'hl'));
 $('#blobPick').replaceChildren(blobPicker());
+$('#soundPick').replaceChildren(soundMaker());
 $('#homeCredits').replaceChildren(credits());
 // ---------- fitting: nothing ever scrolls ----------
 document.documentElement.classList.add('lock');
@@ -1638,7 +1734,7 @@ function stopAllSound() {
   clips.forEach(a => { a.pause(); a.src = ''; }); clips.clear();
   if (music) music.volume = musicVol;
 }
-window.__snd = () => ({ playing: [...clips].filter(a => !a.paused).length, intro: !!introRun, pend: pend.size, music: musicSrc, phase: lastHost?.phase });
+window.__snd = () => ({ sounds: Object.keys(SOUNDS), playing: [...clips].filter(a => !a.paused).length, intro: !!introRun, pend: pend.size, music: musicSrc, phase: lastHost?.phase });
 const duck = a => { a.volume = Math.min(1, fxVol); if (!music) return; music.volume = musicVol * 0.3; a.addEventListener('ended', () => music && (music.volume = musicVol)); };
 function sfx(name, game) {
   if (muted || !name) return;
@@ -1711,7 +1807,7 @@ function tryPlayer() {
   else if (code) $('#name').focus();
 }
 function join(code, name, silent) {
-  s.emit('player:join', { code, name, pid: store.get('pl:pid'), avatar: myBlob }, r => {
+  s.emit('player:join', { code, name, pid: store.get('pl:pid'), avatar: myBlob, sound: mySound }, r => {
     if (!r?.ok) { if (!silent) $('#joinErr').textContent = r?.error || 'Could not join.'; else store.set('pl:player', null); return; }
     store.set('pl:pid', r.pid); store.set('pl:name', name); store.set('pl:player', { code: r.code, name });
     mode = 'player'; lastKey = ''; show('player');
@@ -1729,6 +1825,12 @@ $('#joinForm').addEventListener('submit', e => {
 });
 $('#hostBtn').addEventListener('click', startHost);
 s.on('connect', resume);
+s.on('psound', ({ name, data } = {}) => { if (typeof name === 'string') { if (typeof data === 'string' && data.startsWith('data:audio/')) SOUNDS[name] = data; else delete SOUNDS[name]; } });
+function blobVoice(name) {
+  const d = SOUNDS[name]; if (!d || muted) return;
+  const a = clip(d); duck(a); a.play().catch(() => {});
+  document.querySelectorAll('#host .bar.hot .bb, #host .winb').forEach(b => { b.classList.remove('talk'); void b.offsetWidth; b.classList.add('talk'); });
+}
 s.on('kicked', msg => { store.set('pl:player', null); mode = null; whisperBtn(false); document.getElementById('wsheet')?.remove(); theme('hub'); show('home'); pview('pJoin'); $('#joinErr').textContent = msg || 'You left the game.'; });
 s.on('state', st => {
   endAt = st.left ? Date.now() + st.left : 0;
@@ -1778,8 +1880,8 @@ function itemsBlock(sc) {
   return h('div', { class: 'items ' + (sc.layout === 'list' ? 'list' + (items.length > 4 || (sc.image && items.length > 2) ? ' two' : '') : '') }, items.map((it, i) => itemCard(it, i, sc.layout)));
 }
 function board(st) {
-  const r = [...st.players].sort((a, b) => b.score - a.score), max = Math.max(1, r[0]?.score || 0);
-  const el = h('div', { class: 'board' + (r.length > 6 ? ' compact' : '') }, r.map((p, i) => h('div', { class: 'bar rise', style: `animation-delay:${i * 90}ms` }, h('span', {}, i + 1),
+  const r = [...st.players].sort((a, b) => b.score - a.score), max = Math.max(1, r[0]?.score || 0), hot = st.screen?.hot;
+  const el = h('div', { class: 'board' + (r.length > 6 ? ' compact' : '') }, r.map((p, i) => h('div', { class: 'bar rise' + (hot && p.name === hot ? ' hot' : ''), style: `animation-delay:${i * 90}ms` }, h('span', {}, i + 1),
     h('div', { class: 'track' }, h('div', { class: 'fill', 'data-w': Math.max(16, (p.score / max) * 100), style: `width:0%;background:${safeColor(p.color)}` }, p.avatar != null ? blobEl(p.avatar, 'bb') : null, p.name)),
     h('span', { 'data-count': p.score, 'data-delay': 300 }, p.score.toLocaleString()))));
   setTimeout(() => el.querySelectorAll('.fill').forEach(f => (f.style.width = f.dataset.w + '%')), 120);
@@ -1804,7 +1906,7 @@ function renderHost(st) {
   if (where !== lastWhere) { if (lastWhere !== undefined) stopAllSound(); lastWhere = where; }
   if (introRun && (st.screen?.kind !== 'intro' || st.step !== introRun.step)) stopIntro();
   setMusic(musicFor(st));
-  if (st.step !== lastStep) { lastStep = st.step; const sc = st.screen; if (sc) { if (sc.kind === 'scores' && find('break', st.game)) sfx('break', st.game); else sfx(sc.cue, st.game); if (sc.vo) later(() => sfx('vo-' + sc.vo, st.game), sc.kind === 'scores' ? 4600 : 250); if (sc.meme) later(() => meme(sc.meme, !!sc.long), sc.long ? 5200 : 1100); if (sc.loser) later(() => sfx('loser', st.game), 2600); } }
+  if (st.step !== lastStep) { lastStep = st.step; const sc = st.screen; if (sc) { if (sc.kind === 'scores' && find('break', st.game)) sfx('break', st.game); else sfx(sc.cue, st.game); if (sc.vo) later(() => sfx('vo-' + sc.vo, st.game), sc.kind === 'scores' ? 4600 : 250); if (sc.meme) later(() => meme(sc.meme, !!sc.long), sc.long ? 5200 : 1100); if (sc.loser) later(() => sfx('loser', st.game), 2600); if (sc.hot) later(() => blobVoice(sc.hot), sc.kind === 'end' ? 4300 : 1700); } }
   if (st.players.length > lastCount) sfx('join');
   lastCount = st.players.length;
   const doneNow = st.players.filter(p => p.done).length;
