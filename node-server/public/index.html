@@ -91,7 +91,19 @@ body[data-theme=hub]::after{width:46vw;height:46vw;left:-16vw;bottom:-22vw;borde
       <div class="mini" id="miniList"></div>
     </div>
     <div class="card panel">
-      <h2>Join a game</h2>
+      <div class="pview" id="pChoose">
+        <h2>Let's play</h2>
+        <button class="bigpick" id="goJoin" type="button">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="4" width="22" height="40" rx="5"/><circle cx="24" cy="37" r="2.2"/></svg>
+          <span><b>Join a game</b><small>Got a room code? Play on your phone.</small></span>
+        </button>
+        <button class="bigpick alt" id="goHost" type="button">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="40" height="27" rx="4"/><path d="M17 42h14M24 35v7"/></svg>
+          <span><b>Host a game</b><small>Put the game on this TV or laptop.</small></span>
+        </button>
+      </div>
+      <div class="pview hidden" id="pJoin">
+      <div class="phead"><button class="back" type="button" aria-label="Back">&#8592;</button><h2>Join a game</h2></div>
       <form id="joinForm" style="display:grid;gap:12px">
         <input id="code" maxlength="4" placeholder="ROOM CODE" autocomplete="off" autocapitalize="characters" aria-label="Room code">
         <input id="name" maxlength="12" placeholder="Your name" autocomplete="nickname" aria-label="Your name">
@@ -99,8 +111,14 @@ body[data-theme=hub]::after{width:46vw;height:46vw;left:-16vw;bottom:-22vw;borde
         <button class="btn" type="submit">Play</button>
         <p class="err" id="joinErr" role="alert"></p>
       </form>
-      <p class="or">or put it on the TV</p>
-      <button class="btn ghost" id="hostBtn" style="opacity:1">Host on this screen</button>
+      </div>
+      <div class="pview hidden" id="pHost">
+        <div class="phead"><button class="back" type="button" aria-label="Back">&#8592;</button><h2>Host a game</h2></div>
+        <p class="hostnote">This screen becomes the game board. Players scan the QR code with their phones to join.</p>
+        <div class="hostwait" id="hostWait"><span class="spin"></span><span>Setting up your room&hellip;</span></div>
+        <p class="err" id="hostErr" role="alert"></p>
+        <button class="btn hidden" id="hostBtn" type="button">Try again</button>
+      </div>
       <div id="homeCredits"></div>
     </div>
   </div>
@@ -680,6 +698,18 @@ html.lock,html.lock body{height:100%;overflow:hidden}
 .bopt:focus-visible{outline:3px solid var(--acc)}
 .bopt svg{animation:none}
 .bopt.on svg{animation:bob 1.6s ease-in-out infinite}
+.pview{display:grid;gap:14px}
+.bigpick{display:flex;align-items:center;gap:18px;width:100%;text-align:left;padding:22px 24px;border-radius:24px;border:0;cursor:pointer;font:inherit;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 10px 0 rgba(0,0,0,.18),0 18px 40px rgba(0,0,0,.25);transition:transform .15s,box-shadow .15s}
+.bigpick.alt{background:linear-gradient(135deg,#1b1f3b,#3a3f75)}
+.bigpick:hover{transform:translateY(-3px)}.bigpick:active{transform:translateY(5px);box-shadow:0 4px 0 rgba(0,0,0,.18),0 8px 20px rgba(0,0,0,.2)}
+.bigpick svg{width:52px;height:52px;flex:none;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.bigpick b{display:block;font-size:26px;font-weight:900;letter-spacing:-.01em}.bigpick small{display:block;font-size:15px;opacity:.85;margin-top:3px}
+.phead{display:flex;align-items:center;gap:12px}
+.back{width:44px;height:44px;border-radius:50%;border:2px solid currentColor;background:transparent;color:inherit;font-size:22px;cursor:pointer;flex:none;opacity:.75}.back:hover{opacity:1}
+.hostnote{font-size:17px;color:var(--muted);line-height:1.45}
+.hostwait{display:flex;align-items:center;gap:12px;font-weight:800;font-size:18px}
+.spin{width:26px;height:26px;border-radius:50%;border:4px solid rgba(127,127,127,.25);border-top-color:var(--acc);animation:spn .8s linear infinite}
+@keyframes spn{to{transform:rotate(360deg)}}
 .pickl{font-size:13px;font-weight:700;color:var(--muted);margin:2px 0 -4px}
 .me .chip .av{width:38px}
 .credits{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted);font-weight:600}
@@ -1285,7 +1315,7 @@ const INTRO = {
     { cap: 'The funniest phrase gets the votes!', scene: () => scene(rays(), at(750, 320, actor(1, { size: 160, crown: true, cls: 'jump', say: 'Blame The Weather', typing: false, sayD: 0.3 }), 0), at(1100, 200, plus('+600', 1.2), 0)) },
   ],
 };
-let introRun = null;
+let introRun = null, lastWhere;
 function showIntro(box, st) {
   if (!INTRO[st.game]) return;
   if (introRun && introRun.step === st.step) { introRun.box = box; drawIntro(); return; }
@@ -1319,12 +1349,12 @@ function nextIntro() {
   drawIntro();
   sfx(r.i === 0 ? 'showtime' : 'whoosh', r.game);
   const f = find('vo-intro-' + r.i, r.game);
-  const go = () => { if (introRun !== r || r.done === r.i) return; r.done = r.i; clearTimeout(r.timer); r.timer = setTimeout(nextIntro, 900); };
+  const go = () => { if (introRun !== r || r.done === r.i) return; r.done = r.i; clearTimeout(r.timer); clearTimeout(r.fallback); r.timer = setTimeout(nextIntro, 900); };
   if (f && !muted) {
-    const a = new Audio('audio/' + f); duck(a);
+    const a = clip('audio/' + f); r.a = a; duck(a);
     a.addEventListener('ended', go);
-    setTimeout(() => a.play().catch(() => { r.timer = setTimeout(go, 4500); }), r.i === 0 ? 1600 : 300);
-    r.timer = setTimeout(go, 18000);
+    r.timer = setTimeout(() => a.play().catch(() => { r.timer = setTimeout(go, 4500); }), r.i === 0 ? 1600 : 300);
+    r.fallback = setTimeout(go, 18000);
   } else r.timer = setTimeout(go, r.i === 0 ? 4600 : 6200);
 }
 
@@ -1494,11 +1524,22 @@ const SYN = {
 };
 const WAVE = { quiz: 'square', split: 'sawtooth', sketchy: 'sawtooth' };
 let musicVol = store.get('pl:mvol') ?? 0.32, fxVol = store.get('pl:fvol') ?? 1;
+const clips = new Set(), pend = new Set();
+const clip = src => { const a = new Audio(src); clips.add(a); a.addEventListener('ended', () => clips.delete(a)); return a; };
+const later = (fn, ms) => { const t = setTimeout(() => { pend.delete(t); fn(); }, ms); pend.add(t); return t; };
+function stopIntro() { if (!introRun) return; clearTimeout(introRun.timer); clearTimeout(introRun.fallback); introRun.a?.pause(); introRun = null; }
+function stopAllSound() {
+  stopIntro();
+  pend.forEach(clearTimeout); pend.clear();
+  clips.forEach(a => { a.pause(); a.src = ''; }); clips.clear();
+  if (music) music.volume = musicVol;
+}
+window.__snd = () => ({ playing: [...clips].filter(a => !a.paused).length, intro: !!introRun, pend: pend.size, music: musicSrc, phase: lastHost?.phase });
 const duck = a => { a.volume = Math.min(1, fxVol); if (!music) return; music.volume = musicVol * 0.3; a.addEventListener('ended', () => music && (music.volume = musicVol)); };
 function sfx(name, game) {
   if (muted || !name) return;
   const f = find(name, game);
-  if (f) { const a = new Audio('audio/' + f); a.volume = Math.min(1, fxVol); if (name.startsWith('vo-')) duck(a); a.play().catch(() => {}); return; }
+  if (f) { const a = clip('audio/' + f); a.volume = Math.min(1, fxVol); if (name.startsWith('vo-')) duck(a); a.play().catch(() => {}); return; }
   if (SYN[name] && ac()) SYN[name](AC.currentTime + 0.01, WAVE[game] || 'sine');
 }
 function meme(role, long) {
@@ -1508,7 +1549,7 @@ function meme(role, long) {
   if (!pool.length) return;
   const m = pool[Math.floor(Math.random() * pool.length)];
   memeLast = Date.now(); memePrev = m.f;
-  const a = new Audio('audio/memes/' + m.f); duck(a); a.volume = Math.min(1, 0.9 * fxVol); a.play().catch(() => {});
+  const a = clip('audio/memes/' + m.f); duck(a); a.volume = Math.min(1, 0.9 * fxVol); a.play().catch(() => {});
 }
 function setMusic(f, force) {
   if (f === musicSrc && !force) return;
@@ -1535,7 +1576,25 @@ const timer = () => h('div', { class: 'timer', 'aria-label': 'Seconds left' });
 
 // ---------- joining ----------
 let mode = null, hostAuth = store.get('pl:host', true), lastKey = '', hostKey = '', lastHost = null, lastStep = 0, lastCount = 0, lastDone = 0, lastPhase = '';
+const pview = id => { ['pChoose', 'pJoin', 'pHost'].forEach(x => $('#' + x).classList.toggle('hidden', x !== id)); };
+document.querySelectorAll('.pview .back').forEach(b => b.addEventListener('click', () => pview('pChoose')));
+$('#goJoin').addEventListener('click', () => { pview('pJoin'); setTimeout(() => ($('#code').value ? $('#name') : $('#code')).focus(), 50); });
+let hosting = false;
+function startHost() {
+  if (hosting) return;
+  hosting = true; pview('pHost');
+  $('#hostErr').textContent = ''; $('#hostBtn').classList.add('hidden'); $('#hostWait').classList.remove('hidden');
+  const fail = msg => { hosting = false; $('#hostWait').classList.add('hidden'); $('#hostErr').textContent = msg; $('#hostBtn').classList.remove('hidden'); };
+  const guard = setTimeout(() => fail('The room is taking too long to start. Check the internet and try again.'), 30000);
+  s.emit('host:create', {}, r => {
+    clearTimeout(guard);
+    if (!r?.ok && !r?.code) return fail(r?.error || 'Could not start a room. Check the internet and try again.');
+    hosting = false; hostAuth = r; store.set('pl:host', r, true); store.set('pl:player', null); mode = 'host'; hostKey = ''; show('host');
+  });
+}
+$('#goHost').addEventListener('click', startHost);
 const params = new URLSearchParams(location.search);
+if (params.get('r')) pview('pJoin');
 if (params.get('r')) $('#code').value = params.get('r').toUpperCase().slice(0, 4);
 $('#name').value = store.get('pl:name') || '';
 function resume() {
@@ -1564,9 +1623,9 @@ $('#joinForm').addEventListener('submit', e => {
   store.set('pl:player', null);
   join(code, name);
 });
-$('#hostBtn').addEventListener('click', () => s.emit('host:create', {}, r => { hostAuth = r; store.set('pl:host', r, true); store.set('pl:player', null); mode = 'host'; hostKey = ''; show('host'); }));
+$('#hostBtn').addEventListener('click', startHost);
 s.on('connect', resume);
-s.on('kicked', msg => { store.set('pl:player', null); mode = null; whisperBtn(false); document.getElementById('wsheet')?.remove(); theme('hub'); show('home'); $('#joinErr').textContent = msg || 'You left the game.'; });
+s.on('kicked', msg => { store.set('pl:player', null); mode = null; whisperBtn(false); document.getElementById('wsheet')?.remove(); theme('hub'); show('home'); pview('pJoin'); $('#joinErr').textContent = msg || 'You left the game.'; });
 s.on('state', st => {
   endAt = st.left ? Date.now() + st.left : 0;
   if (st.step !== timerStep) { timerStep = st.step; stepTotal = Math.max(1, st.left || 1); }
@@ -1637,8 +1696,11 @@ function renderHost(st) {
   asking = st.asking;
   const g = st.game ? gameOf(st) : null;
   theme(st.phase === 'menu' || !g ? 'hub' : st.game);
+  const where = st.phase === 'menu' ? 'menu' : st.game;
+  if (where !== lastWhere) { if (lastWhere !== undefined) stopAllSound(); lastWhere = where; }
+  if (introRun && (st.screen?.kind !== 'intro' || st.step !== introRun.step)) stopIntro();
   setMusic(musicFor(st));
-  if (st.step !== lastStep) { lastStep = st.step; const sc = st.screen; if (sc) { if (sc.kind === 'scores' && find('break', st.game)) sfx('break', st.game); else sfx(sc.cue, st.game); if (sc.vo) setTimeout(() => sfx('vo-' + sc.vo, st.game), sc.kind === 'scores' ? 4600 : 250); if (sc.meme) setTimeout(() => meme(sc.meme, !!sc.long), sc.long ? 5200 : 1100); if (sc.loser) setTimeout(() => sfx('loser', st.game), 2600); } }
+  if (st.step !== lastStep) { lastStep = st.step; const sc = st.screen; if (sc) { if (sc.kind === 'scores' && find('break', st.game)) sfx('break', st.game); else sfx(sc.cue, st.game); if (sc.vo) later(() => sfx('vo-' + sc.vo, st.game), sc.kind === 'scores' ? 4600 : 250); if (sc.meme) later(() => meme(sc.meme, !!sc.long), sc.long ? 5200 : 1100); if (sc.loser) later(() => sfx('loser', st.game), 2600); } }
   if (st.players.length > lastCount) sfx('join');
   lastCount = st.players.length;
   const doneNow = st.players.filter(p => p.done).length;
