@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Party List demo</title>
+<meta name="claude:search" content="A playable demo of The Party List, a set of nine party games in the style of Jackbox. The TV screen and a player's phone run side by side on one device, with test bots as the other players. Dark interface with two framed screens.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:dark;--bg:#08080f;--ink:#f5f4fa;--muted:#8e8ca3;--acc:#ff5c93}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overflow:hidden}
+body{margin:0;background:var(--bg);background-image:radial-gradient(900px 500px at 90% -10%,rgba(255,92,147,.2),transparent 60%),radial-gradient(800px 500px at -10% 110%,rgba(125,139,255,.18),transparent 60%);color:var(--ink);font:500 15px/1.45 Manrope,system-ui,sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px}
+h1{font:800 20px/1.1 Unbounded,system-ui,sans-serif;margin:0;letter-spacing:-.02em}
+h1 em{font-style:normal;background:linear-gradient(90deg,#ff5c93,#ffb35c,#7d8bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.note{color:var(--muted);font-size:13px;margin:0}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+button{font:700 14px/1 Manrope,system-ui,sans-serif;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer;transition:background .2s,transform .2s}
+button:hover{background:rgba(255,255,255,.13)}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tabs{display:none;gap:6px;padding:0 16px 10px}
+.tabs button{flex:1}
+.tabs button.on{background:#fff;color:#08080f}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-left:6px;vertical-align:middle;box-shadow:0 0 10px var(--acc);animation:p 1s infinite alternate}
+@keyframes p{to{transform:scale(1.4)}}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding:0 16px 14px}
+.pane{display:flex;flex-direction:column;gap:8px;min-height:0}
+.tvwrap{flex:1;min-height:0;display:grid;place-items:center}
+.lbl{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.04em}
+.tvbox{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 30px 70px -30px #000,0 0 0 1px rgba(255,255,255,.1);background:#000}
+.tvbox iframe{position:absolute;left:0;top:0;width:1366px;height:768px;border:0;transform-origin:0 0}
+.phonebox{flex:1;min-height:0;border-radius:36px;padding:10px;background:#16161f;box-shadow:0 30px 70px -30px #000,0 0 0 1px rgba(255,255,255,.12)}
+.phonebox iframe{width:100%;height:100%;border:0;border-radius:28px;background:#08080f}
+.wait{display:grid;place-items:center;height:100%;color:var(--muted);text-align:center;padding:20px}
+.turn{position:fixed;right:16px;bottom:16px;z-index:9;background:linear-gradient(135deg,#ff5c93,#ff9b5c);border:0;box-shadow:0 14px 30px -10px rgba(255,92,147,.8);display:none}
+
+.sb{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}
+.sb[hidden]{display:none}
+.sbin{background:#14141d;border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:18px;width:min(520px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px}
+.sbh{display:flex;justify-content:space-between;align-items:center;font-size:18px}
+#sbl{overflow:auto;display:grid;gap:6px;min-height:0}
+.sbr{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.05)}
+.sbr span{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px}
+.r-win{background:#7ef29a;color:#08080f}.r-fail{background:#ff6b6b;color:#08080f}.r-boom{background:#ffd23f;color:#08080f}.r-other{background:#8ec5ff;color:#08080f}
+@media (max-width:900px){
+  main{grid-template-columns:minmax(0,1fr);padding:0 10px 12px}
+  .tabs{display:flex}
+  .pane.hide{display:none}
+  .phonebox{padding:0;border-radius:24px;background:none;box-shadow:none}
+  .note,.lbl{display:none}
+  header{padding:8px 10px}
+  h1{font-size:16px}
+  button{min-height:38px;padding:8px 12px;font-size:13px}
+  .phonebox iframe{border-radius:20px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>The <em>Party</em> List · demo</h1>
+    <p class="note">The whole game runs on this device. Bots play the other players.</p>
+  </div>
+  <div class="tools">
+    <button id="bot">Add test bot</button>
+    <button id="skip">Skip timer</button>
+    <button id="sounds">Sounds</button>
+  </div>
+</header>
+<div class="tabs" role="tablist">
+  <button id="tabTv" class="on" role="tab">TV screen</button>
+  <button id="tabPh" role="tab">Your phone <span id="dot"></span></button>
+</div>
+<main>
+  <section class="pane" id="paneTv">
+    <span class="lbl">TV SCREEN · tap a game to pick it</span>
+    <div class="tvwrap" id="tvwrap"><div class="tvbox" id="tvbox"></div></div>
+  </section>
+  <section class="pane" id="panePh">
+    <span class="lbl">YOUR PHONE · join with any name</span>
+    <div class="phonebox" id="phonebox"><div class="wait">Starting the room...</div></div>
+  </section>
+</main>
+<button class="turn" id="turn">Your turn on the phone</button>
+<div class="sb" id="sb" hidden><div class="sbin"><div class="sbh"><b>Soundboard</b><button id="sbx">Close</button></div><p class="note">Tap to listen. Tell Claude if any clip should move to another group.</p><div id="sbl"></div></div></div>
+
+<script src="server.bundle.js"></script>
+<script>
+{
+const $ = q => document.querySelector(q);
+const tv = document.createElement('iframe');
+tv.src = 'client.html?as=tv';
+tv.title = 'TV screen';
+$('#tvbox').append(tv);
+const fit = () => { const w = $('#tvwrap').clientWidth, hh = $('#tvwrap').clientHeight; if (!w || !hh) return; const k = Math.min(w / 1366, hh / 768); tv.style.transform = `scale(${k})`; $('#tvbox').style.width = 1366 * k + 'px'; $('#tvbox').style.height = 768 * k + 'px'; };
+new ResizeObserver(fit).observe($('#tvwrap'));
+fit();
+
+let phone = null, code = '', tab = 'tv';
+const narrow = () => matchMedia('(max-width:900px)').matches;
+function setTab(t) {
+  tab = t;
+  $('#tabTv').classList.toggle('on', t === 'tv');
+  $('#tabPh').classList.toggle('on', t === 'ph');
+  $('#paneTv').classList.toggle('hide', t !== 'tv');
+  $('#panePh').classList.toggle('hide', t !== 'ph');
+  if (t === 'ph') { $('#dot').innerHTML = ''; $('#turn').style.display = 'none'; }
+  fit();
+}
+$('#tabTv').addEventListener('click', () => setTab('tv'));
+$('#tabPh').addEventListener('click', () => setTab('ph'));
+$('#turn').addEventListener('click', () => setTab('ph'));
+setTab('tv');
+
+const ROLE = { win: 'Dominating', fail: 'Bombing', boom: 'Big moment' };
+let sbAudio = null;
+$('#sounds').addEventListener('click', async () => {
+  $('#sb').hidden = false;
+  if ($('#sbl').childElementCount) return;
+  let m = {}; try { m = await (await fetch('audio/memes.json')).json(); } catch {}
+  const rows = [];
+  for (const [role, list] of Object.entries(m)) for (const c of list) rows.push([c.f, ROLE[role] || role, 'r-' + role, 'audio/memes/' + c.f]);
+  rows.sort((a, b) => a[0].localeCompare(b[0]));
+  rows.push(['Losing horn', 'End of game: last place', 'r-other', 'audio/common/loser.mp3'], ['Game-show sting', 'Score break', 'r-other', 'audio/common/break.mp3']);
+  try { (await (await fetch('api-audio.json')).json()).filter(f => f.startsWith('quips/')).sort().forEach((f, i) => rows.push([`Narrator line ${i + 1}`, 'Needs a moment', 'r-other', 'audio/' + f])); } catch {}
+  for (const [name, role, cls, src] of rows) {
+    const b = document.createElement('button'); b.textContent = 'Play';
+    b.addEventListener('click', () => { if (sbAudio) sbAudio.pause(); sbAudio = new Audio(src); sbAudio.play().catch(() => {}); });
+    const r = document.createElement('div'); r.className = 'sbr';
+    const n = document.createElement('b'); n.textContent = name.replace('clip', 'Clip ').replace('.mp3', '');
+    const t = document.createElement('span'); t.className = cls; t.textContent = role;
+    r.append(n, t, b); $('#sbl').append(r);
+  }
+});
+$('#sbx').addEventListener('click', () => { $('#sb').hidden = true; if (sbAudio) sbAudio.pause(); });
+const cmd = ev => tv.contentWindow.postMessage({ pl: 'cmd', ev }, '*');
+$('#bot').addEventListener('click', () => cmd('host:bot'));
+$('#skip').addEventListener('click', () => cmd('host:skip'));
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sb').hidden) tv.contentWindow.postMessage({ pl: 'esc' }, '*'); });
+
+// Watch what the game sends, to start the phone and flag "your turn".
+window.__onDeliver = (ev, d) => {
+  if (ev !== 'state' || !d) return;
+  if (d.role === 'host' && d.code && d.code !== code) {
+    code = d.code;
+    phone = document.createElement('iframe');
+    phone.src = 'client.html?as=phone&r=' + encodeURIComponent(code);
+    phone.title = 'Your phone';
+    $('#phonebox').replaceChildren(phone);
+  }
+  if (d.role === 'player') {
+    const t = d.task && d.task.type;
+    const busy = t === 'text' || t === 'draw' || t === 'choose' || t === 'number';
+    if (busy && narrow() && tab !== 'ph') { $('#dot').innerHTML = '<span class="dot"></span>'; $('#turn').style.display = 'block'; }
+    if (!busy) { $('#dot').innerHTML = ''; $('#turn').style.display = 'none'; }
+  }
+};
+}
+</script>
+</body>
+</html>
