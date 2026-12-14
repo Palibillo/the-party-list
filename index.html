@@ -525,6 +525,7 @@ html.lock,html.lock body{height:100%;overflow:hidden}
 .board.compact{gap:8px}.board.compact .bar .fill{height:40px}.board.compact .bar{font-size:22px}
 #home{height:100vh;height:100dvh;min-height:0;overflow:hidden;padding:18px 16px}
 #home .hero{gap:22px}
+@media (max-width:700px){#home .hero{grid-template-columns:1fr}#home.sub .tagline,#home.sub .mini{display:none}#home.sub .logo{font-size:40px}#home.sub .hero{gap:12px}}
 @media (max-width:700px){#home .logo{font-size:52px}.tagline{font-size:16px;margin-top:10px}.mini{margin-top:12px;gap:6px}.mini span{font-size:12px;padding:4px 10px}.mini .ml{width:22px;height:22px}#home .panel{padding:20px;gap:10px}}
 #player{height:100vh;height:100dvh;min-height:0;overflow:hidden;padding:12px 14px 14px;gap:10px}
 #player .me{flex:none}
@@ -710,7 +711,8 @@ html.lock,html.lock body{height:100%;overflow:hidden}
 .bopt.sm svg{width:100%;height:100%}.bopt.sm.on{border-color:var(--acc);background:rgba(127,127,127,.28)}
 .bsw{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;padding:0}
 .bsw.on{outline:3px solid var(--acc);outline-offset:2px}
-.smaker{display:grid;gap:6px}.srow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.smaker{display:grid;gap:6px}.sbody{display:grid;gap:6px}
+.sadd{justify-self:start;background:none;border:0;padding:4px 0;color:var(--muted);font:inherit;font-weight:800;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.sadd:hover{color:var(--ink)}.srow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .sbtn{min-height:36px;padding:6px 12px;border-radius:12px;border:1.5px solid rgba(127,127,127,.4);background:rgba(127,127,127,.12);color:var(--ink);font:inherit;font-weight:800;font-size:14px;cursor:pointer}
 .sbtn.rec::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff4d6d;margin-right:6px;vertical-align:1px}
 .sbtn:disabled{opacity:.6}.sstat{font-size:13px;color:var(--muted);font-weight:700}
@@ -1369,7 +1371,7 @@ function soundMaker() {
   const btnUp = h('button', { type: 'button', class: 'sbtn' }, 'Upload');
   const btnPlay = h('button', { type: 'button', class: 'sbtn', 'aria-label': 'Play my sound' }, '▶');
   const btnDel = h('button', { type: 'button', class: 'sbtn', 'aria-label': 'Remove my sound' }, '✕');
-  const refresh = (msg) => { btnPlay.classList.toggle('hidden', !mySound); btnDel.classList.toggle('hidden', !mySound); status.textContent = msg || (mySound ? 'Sound ready' : 'Optional · 2 sec'); };
+  const refresh = (msg) => { btnPlay.classList.toggle('hidden', !mySound); btnDel.classList.toggle('hidden', !mySound); status.textContent = msg || (mySound ? 'Sound ready' : 'Up to 2 sec'); };
   const save = url => { if (url.length > 90000) return refresh('Too big, try a shorter sound'); mySound = url; store.set('pl:sound', url); refresh('Sound ready'); new Audio(url).play().catch(() => {}); };
   const toUrl = blob => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
   const pickType = () => ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg'].find(t => window.MediaRecorder?.isTypeSupported?.(t)) || '';
@@ -1406,7 +1408,10 @@ function soundMaker() {
   };
   btnPlay.onclick = () => mySound && new Audio(mySound).play().catch(() => {});
   btnDel.onclick = () => { mySound = null; store.set('pl:sound', null); refresh(); };
-  box.append(h('span', { class: 'blab' }, 'Your sound'), h('div', { class: 'srow' }, btnRec, btnUp, btnPlay, btnDel, status), file);
+  const body = h('div', { class: 'sbody' + (mySound ? '' : ' hidden') }, h('span', { class: 'blab' }, 'Your blob sound · plays on a hot streak'), h('div', { class: 'srow' }, btnRec, btnUp, btnPlay, btnDel, status));
+  const open = h('button', { type: 'button', class: 'sadd' + (mySound ? ' hidden' : '') }, '+ Add a sound (optional)');
+  open.onclick = () => { open.classList.add('hidden'); body.classList.remove('hidden'); };
+  box.append(open, body, file);
   refresh();
   return box;
 }
@@ -1632,6 +1637,7 @@ function credits(light) {
 $('#homeMark').replaceChildren(logo('party', 'hl'));
 $('#blobPick').replaceChildren(blobPicker());
 $('#soundPick').replaceChildren(soundMaker());
+$('#soundPick .sadd').addEventListener('click', () => fitSoon());
 $('#homeCredits').replaceChildren(credits());
 // ---------- fitting: nothing ever scrolls ----------
 document.documentElement.classList.add('lock');
@@ -1776,7 +1782,7 @@ const timer = () => h('div', { class: 'timer', 'aria-label': 'Seconds left' });
 
 // ---------- joining ----------
 let mode = null, hostAuth = store.get('pl:host', true), lastKey = '', hostKey = '', lastHost = null, lastStep = 0, lastCount = 0, lastDone = 0, lastPhase = '';
-const pview = id => { ['pChoose', 'pJoin', 'pHost'].forEach(x => $('#' + x).classList.toggle('hidden', x !== id)); };
+const pview = id => { ['pChoose', 'pJoin', 'pHost'].forEach(x => $('#' + x).classList.toggle('hidden', x !== id)); $('#home').classList.toggle('sub', id !== 'pChoose'); fitSoon(); };
 document.querySelectorAll('.pview .back').forEach(b => b.addEventListener('click', () => pview('pChoose')));
 $('#goJoin').addEventListener('click', () => { pview('pJoin'); setTimeout(() => ($('#code').value ? $('#name') : $('#code')).focus(), 50); });
 let hosting = false;
@@ -2112,7 +2118,15 @@ function renderPlayer(st) {
   const head = h('div', { class: 'me' }, chip(st.me), endAt ? timer() : h('span', { class: 'pill' }, st.me.score.toLocaleString() + ' pts'));
   const err = h('p', { class: 'err', role: 'alert' });
   const fail = msg => { err.textContent = msg; const c = err.closest('.pcard'); if (c) { c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); } };
-  const send = (value, btn) => { phoneSfx('submit'); btn && (btn.disabled = true); s.emit('player:input', { id: t.id, value }, r => { if (!r?.ok) { fail(r?.error || 'Too late for that one.'); btn && (btn.disabled = false); } }); };
+  const send = (value, btn, again) => {
+    phoneSfx('submit'); btn && (btn.disabled = true);
+    const me = store.get('pl:player');
+    s.emit('player:input', { id: t.id, value, pid: store.get('pl:pid'), code: me?.code }, r => {
+      if (r?.ok) return;
+      if (!r?.error && !again) return setTimeout(() => send(value, btn, true), 900); // quick retry after a connection blip
+      fail(r?.error || 'Too late for that one.'); btn && (btn.disabled = false);
+    });
+  };
   const img = safeImg(t.image) ? h('img', { class: 'pimg', src: safeImg(t.image), alt: 'Drawing' }) : null;
   let body;
   if (!st.hostHere) body = h('div', {}, logo(gid, 'plogo'), h('p', { class: 'msg' }, 'Host disconnected'), h('p', { class: 'small' }, 'Hang on. The game picks up when the big screen reconnects.'));

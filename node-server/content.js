@@ -88,6 +88,58 @@ const split = [
 ];
 
 // Quiz Quest: first option is the correct one (options get shuffled)
+const quizMed = [
+  { q: "Which planet has the shortest day?", o: ["Jupiter", "Earth", "Mars", "Mercury"] },
+  { q: "What is the capital of Canada?", o: ["Ottawa", "Toronto", "Vancouver", "Montreal"] },
+  { q: "What is the largest desert in the world?", o: ["Antarctica", "Sahara", "Arabian", "Gobi"] },
+  { q: "Which blood type can be given to almost anyone?", o: ["O negative", "AB positive", "A negative", "B positive"] },
+  { q: "In which year did the Berlin Wall fall?", o: ["1989", "1991", "1987", "1985"] },
+  { q: "What is the longest bone in the human body?", o: ["Femur", "Tibia", "Humerus", "Spine"] },
+  { q: "What is the chemical symbol for sodium?", o: ["Na", "So", "Sd", "Sn"] },
+  { q: "Which organ makes insulin?", o: ["Pancreas", "Liver", "Kidney", "Stomach"] },
+  { q: "Which is the only mammal that can truly fly?", o: ["Bat", "Flying squirrel", "Sugar glider", "Colugo"] },
+  { q: "What is the capital of Turkey?", o: ["Ankara", "Istanbul", "Izmir", "Antalya"] },
+  { q: "Which planet spins on its side?", o: ["Uranus", "Neptune", "Saturn", "Venus"] },
+  { q: "Who painted 'The Starry Night'?", o: ["Vincent van Gogh", "Claude Monet", "Pablo Picasso", "Salvador Dalí"] },
+  { q: "What is the square root of 144?", o: ["12", "14", "11", "16"] },
+  { q: "In which year did the Titanic sink?", o: ["1912", "1905", "1921", "1898"] },
+  { q: "Which gas makes up most of Earth's air?", o: ["Nitrogen", "Oxygen", "Carbon dioxide", "Argon"] },
+  { q: "How many sides does a dodecagon have?", o: ["12", "10", "14", "20"] },
+  { q: "In which country is the ancient city of Petra?", o: ["Jordan", "Egypt", "Lebanon", "Syria"] },
+  { q: "Which metal is liquid at room temperature?", o: ["Mercury", "Lead", "Tin", "Aluminium"] },
+  { q: "Which country gave the Statue of Liberty to the USA?", o: ["France", "Britain", "Spain", "Italy"] },
+  { q: "Which organ can grow back after part of it is removed?", o: ["Liver", "Heart", "Lungs", "Brain"] },
+  { q: "What is the capital of New Zealand?", o: ["Wellington", "Auckland", "Christchurch", "Queenstown"] },
+  { q: "How many players are on a volleyball team on the court?", o: ["6", "5", "7", "8"] },
+  { q: "Which is the largest moon of Saturn?", o: ["Titan", "Europa", "Ganymede", "Io"] },
+  { q: "Which city hosted the first modern Olympic Games in 1896?", o: ["Athens", "Paris", "London", "Rome"] },
+  { q: "Which part of the plant makes most of its food?", o: ["Leaves", "Roots", "Stem", "Flowers"] },
+];
+const quizHard = [
+  { q: "Which letter does not appear in any US state name?", o: ["Q", "Z", "X", "J"] },
+  { q: "How many bones does a shark have?", o: ["0", "206", "120", "300"] },
+  { q: "Which planet has the hottest surface?", o: ["Venus", "Mercury", "Mars", "Jupiter"] },
+  { q: "What is the capital of Kazakhstan?", o: ["Astana", "Almaty", "Tashkent", "Bishkek"] },
+  { q: "Which element has the chemical symbol W?", o: ["Tungsten", "Wolfium", "Tin", "Zinc"] },
+  { q: "What is the smallest bone in the human body?", o: ["Stapes", "Hyoid", "Patella", "Coccyx"] },
+  { q: "How many time zones does China officially use?", o: ["1", "3", "5", "4"] },
+  { q: "Who was the first person to reach the South Pole?", o: ["Roald Amundsen", "Robert Scott", "Ernest Shackleton", "Edmund Hillary"] },
+  { q: "Which country's flag is not a rectangle?", o: ["Nepal", "Bhutan", "Switzerland", "Qatar"] },
+  { q: "Roughly how fast does sound travel in air?", o: ["343 m/s", "120 m/s", "1,000 m/s", "3,000 m/s"] },
+  { q: "What is the most common element in the universe?", o: ["Hydrogen", "Helium", "Oxygen", "Carbon"] },
+  { q: "Whose 'Last Theorem' was finally proved in 1994?", o: ["Fermat", "Euler", "Gauss", "Riemann"] },
+  { q: "What does DNA stand for?", o: ["Deoxyribonucleic acid", "Dinitrogen acid", "Dual nucleic arrangement", "Deoxyribose nitrate"] },
+  { q: "Which is the longest river in Asia?", o: ["Yangtze", "Mekong", "Ganges", "Yellow River"] },
+  { q: "Which planet has a day longer than its year?", o: ["Venus", "Mercury", "Mars", "Neptune"] },
+  { q: "Who wrote 'One Hundred Years of Solitude'?", o: ["Gabriel García Márquez", "Jorge Luis Borges", "Pablo Neruda", "Isabel Allende"] },
+  { q: "What is absolute zero in Celsius?", o: ["−273.15 °C", "−100 °C", "−459.67 °C", "−173.15 °C"] },
+  { q: "Which bird has the largest wingspan?", o: ["Wandering albatross", "Andean condor", "Bald eagle", "Marabou stork"] },
+  { q: "In which year did the first iPhone come out?", o: ["2007", "2005", "2009", "2010"] },
+  { q: "Which is the largest organ of the human body?", o: ["Skin", "Liver", "Brain", "Lungs"] },
+  { q: "In which year did Constantinople fall to the Ottomans?", o: ["1453", "1492", "1389", "1517"] },
+  { q: "Which country has the most pyramids?", o: ["Sudan", "Egypt", "Mexico", "Peru"] },
+  { q: "How many hearts does an earthworm have?", o: ["5", "1", "3", "8"] },
+];
 const quiz = [
   { q: 'Which is the largest planet in our solar system?', o: ['Jupiter', 'Saturn', 'Neptune', 'Earth'] },
   { q: 'How many sides does a hexagon have?', o: ['6', '5', '7', '8'] },
@@ -153,7 +205,7 @@ const botLines = [
   'A tiny trumpet', 'Regret', 'Spaghetti', 'Socks with sandals', 'A haunted spoon', 'Pizza', 'A goat', 'Banana',
 ];
 
-module.exports = { zinger, zingerFinal, bluff, doodle, weapons, scenes, likely, split, quiz, dream, meld, botLines };
+module.exports = { zinger, zingerFinal, bluff, doodle, weapons, scenes, likely, split, quiz, dream, meld, botLines, quizMed, quizHard };
 
 // Close Call: guess the number (a = answer, lo/hi = slider range on phones)
 module.exports.close = [

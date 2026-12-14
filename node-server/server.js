@@ -278,7 +278,11 @@ io.on('connection', socket => {
     sync(r);
   });
 
-  socket.on('player:input', ({ id, value } = {}, cb) => {
+  socket.on('player:input', ({ id, value, pid, code } = {}, cb) => {
+    if (!player && typeof pid === 'string' && typeof code === 'string') { // phone reconnected and its answer beat the rejoin
+      const r = rooms.get(code.toUpperCase()), p = r?.players.find(x => x.id === pid && !x.bot);
+      if (p) { room = r; player = p; p.socket = socket.id; p.connected = true; p.last = null; sync(r); }
+    }
     const st = room?.cur;
     if (!player || !st || st.over) return cb?.({ ok: false });
     const t = st.tasks[player.id]?.find(x => x.id === id);

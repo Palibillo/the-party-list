@@ -228,22 +228,25 @@ const GAMES = {
   quiz: {
     title: 'Quiz Quest', like: 'Trivia showdown', style: 'Pixel Art', min: 1, max: 10,
     blurb: 'Ten fast trivia questions. Speed counts.',
-    rules: 'Ten questions, four answers each. Pick the right one on your phone. Right answers score 500, plus up to 500 more for answering fast.',
+    rules: 'Ten questions that get harder as you go: easy, then medium, then hard. Pick the right answer on your phone. Harder questions score more, and faster answers earn a bonus.',
     async run(g) {
-      const qs = g.pick('quiz', C.quiz, 10);
+      const LV = { easy: { tag: 'Easy', pts: 500 }, med: { tag: 'Medium', pts: 750 }, hard: { tag: 'Hard', pts: 1000 } };
+      const qs = [...g.pick('quiz', C.quiz, 4).map(q => ({ ...q, lv: 'easy' })), ...g.pick('quizMed', C.quizMed, 3).map(q => ({ ...q, lv: 'med' })), ...g.pick('quizHard', C.quizHard, 3).map(q => ({ ...q, lv: 'hard' }))];
       for (const [i, q] of qs.entries()) {
+        const lv = LV[q.lv];
         const opts = g.shuffle(q.o.map((t, k) => ({ key: 'k' + k, text: t, right: k === 0 })));
-        const resp = await g.ask({ kind: 'vote', title: `Question ${i + 1} of ${qs.length}`, prompt: q.q, layout: 'list', items: opts.map(o => ({ text: o.text })), sub: 'Faster answers score more' },
+        const resp = await g.ask({ kind: 'vote', title: `Question ${i + 1} of ${qs.length} · ${lv.tag}`, prompt: q.q, layout: 'list', items: opts.map(o => ({ text: o.text })), sub: `${lv.tag} · ${lv.pts} points + speed bonus` },
           each(g.live(), () => [{ id: 'a', type: 'choose', prompt: q.q, label: `Question ${i + 1}`, choices: opts.map(o => ({ key: o.key, text: o.text })) }]), 20);
         const votes = answersFor(resp, 'a'), times = g.times;
         const right = opts.find(o => o.right);
         const items = opts.map(o => {
           const vs = votersOf(votes, o.key);
-          if (o.right) vs.forEach(v => g.award(v, 500 + Math.round(500 * Math.max(0, 1 - (times[v]?.a ?? 1)))));
+          if (o.right) vs.forEach(v => g.award(v, lv.pts + Math.round(500 * Math.max(0, 1 - (times[v]?.a ?? 1)))));
           return { text: o.text, votes: vs.map(g.name), win: o.right, tag: o.right ? 'CORRECT' : null };
         });
-        await g.show({ kind: 'reveal', title: `Question ${i + 1} of ${qs.length}`, prompt: q.q, layout: 'list', items, cue: votersOf(votes, right.key).length ? 'correct' : 'wrong', meme: !votersOf(votes, right.key).length && Object.keys(votes).length ? 'fail' : null }, 5);
-        if (i === 4) await g.show({ kind: 'scores', cue: 'points', vo: 'scores' }, 6);
+        await g.show({ kind: 'reveal', title: `Question ${i + 1} of ${qs.length} · ${lv.tag}`, prompt: q.q, layout: 'list', items, cue: votersOf(votes, right.key).length ? 'correct' : 'wrong', meme: !votersOf(votes, right.key).length && Object.keys(votes).length ? 'fail' : null }, 5);
+        if (i === 3 || i === 6) await g.show({ kind: 'scores', cue: 'points', vo: 'scores' }, 6);
+        if (i === 3 || i === 6) await g.show({ kind: 'title', title: i === 3 ? 'Level up: Medium' : 'Final level: Hard', sub: i === 3 ? 'Medium questions are worth 750 points.' : 'Hard questions are worth 1,000 points. Good luck!' }, 4);
       }
     },
   },
