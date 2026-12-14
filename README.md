@@ -1,25 +1,10 @@
-# The Party List
+# The Party List 🎉
+Jackbox-style party games for your living room. Made by The Pal · Instagram @ba.alhaj_adv
 
-Jackbox-style party games for the living room. One screen acts as the TV, and everyone else joins from their phone by scanning a QR code.
+**Play:** open https://palibillo.github.io/the-party-list/ on the TV or laptop, press **Host a game**, and players scan the QR code with their phones.
 
-This repository holds the playable demo. The TV screen and one player's phone run side by side on a single device, and test bots fill in as the other players.
+- The TV's browser runs the game; phones connect straight to it (WebRTC via PeerJS).
+- Keep the TV tab open: refreshing it ends the room.
+- Press **Esc** on the TV for volume, kicking players, test bots and exit to menu.
 
-## Play it
-
-Open `index.html` through any static web server, for example:
-
-```
-npx serve .
-```
-
-You can also turn on GitHub Pages (Settings → Pages → Deploy from branch → `main`, folder `/`) and play it at `https://palibillo.github.io/the-party-list/`.
-
-## What's inside
-
-- `index.html` is the demo launcher
-- `client.html` is the game screens (TV and phone)
-- `server.bundle.js` is the game server, bundled to run in the browser for the demo
-- `audio/` holds music, narrator lines and sound effects
-- `fonts/` holds the web fonts used by each game's art style
-
-Made by The Pal · [@ba.alhaj_adv](https://instagram.com/ba.alhaj_adv)
+`node-server/` holds the original Node.js version (`npm install && npm start`), for running on your own server instead.

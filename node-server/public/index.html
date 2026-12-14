@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Party List</title>
 <meta name="description" content="The Party List: nine party games on one big screen. Everyone joins by scanning a QR code and plays on their phone.">
-<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 /* ---------- themes: each game owns one art style ---------- */
 [data-theme=hub]{--bg:#0b0b10;--ink:#f4f4f6;--muted:#9a9aa8;--card:#17171f;--cink:#f4f4f6;--acc:#ff4d8d;--acc2:#7c8cff;--fd:'Outfit',system-ui,sans-serif;--fb:'Outfit',system-ui,sans-serif;--r:22px;--bw:1px;--bc:#2a2a36;--sh:none;--btn:#fff;--bink:#0b0b10;--bsh:none;--k:1}
@@ -1088,33 +1088,14 @@ body:not([data-theme=bluff]):not([data-theme=split]):not([data-theme=likely]):no
 @keyframes dash{0%,100%{transform:translateX(0);opacity:1}50%{transform:translateX(-6px);opacity:.7}}
 </style>
 <div class="grain" aria-hidden="true"></div>
-<script>
-window.io = function () {
-  const hs = {}, acks = {}; let sid = null, ac = 0;
-  const sock = {
-    on(ev, fn) { (hs[ev] = hs[ev] || []).push(fn); },
-    emit(ev, data, cb) { if (!sid) return; let ack = null; if (cb) { ack = 'a' + (++ac); acks[ack] = cb; } parent.postMessage({ pl: 'emit', sid, ev, data: JSON.parse(JSON.stringify(data ?? null)), ack }, '*'); },
-  };
-  addEventListener('message', e => {
-    const m = e.data; if (!m || !m.pl) return;
-    if (m.pl === 'connected') { sid = m.sid; (hs.connect || []).forEach(f => f()); }
-    else if (m.pl === 'ev') (hs[m.ev] || []).forEach(f => f(m.data));
-    else if (m.pl === 'ack') { const f = acks[m.ack]; delete acks[m.ack]; f && f(m.res); }
-    else if (m.pl === 'cmd') sock.emit(m.ev, m.data);
-    else if (m.pl === 'esc') dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-  });
-  setTimeout(() => parent.postMessage({ pl: 'connect' }, '*'), 0);
-  return sock;
-};
-</script>
+<script src="/socket.io/socket.io.js"></script>
 <script>
 {
 const s = io();
 const $ = q => document.querySelector(q);
-const AS = new URLSearchParams(location.search).get('as') || '', DP = 'pl-demo-' + AS + ':';
 const store = {
-  get(k, ss) { try { return JSON.parse((ss ? sessionStorage : localStorage).getItem(DP + k)); } catch { return null; } },
-  set(k, v, ss) { try { (ss ? sessionStorage : localStorage).setItem(DP + k, JSON.stringify(v)); } catch {} },
+  get(k, ss) { try { return JSON.parse((ss ? sessionStorage : localStorage).getItem(k)); } catch { return null; } },
+  set(k, v, ss) { try { (ss ? sessionStorage : localStorage).setItem(k, JSON.stringify(v)); } catch {} },
 };
 function h(tag, props, ...kids) {
   const e = document.createElement(tag);
@@ -1464,7 +1445,7 @@ function countUps(root) {
 // ---------- sound: real files win; otherwise a built-in synth plays every effect ----------
 let audio = new Set(), muted = !!store.get('pl:muted'), music = null, musicSrc = '';
 let MEMES = { win: [], fail: [], boom: [] }, memeLast = 0, memePrev = '';
-fetch('api-audio.json').then(r => r.json()).then(a => { audio = new Set(a); if (lastHost) setMusic(musicFor(lastHost), true); }).catch(() => {});
+fetch('/api/audio').then(r => r.json()).then(a => { audio = new Set(a); if (lastHost) setMusic(musicFor(lastHost), true); }).catch(() => {});
 fetch('audio/memes.json').then(r => r.json()).then(m => { MEMES = Object.assign(MEMES, m); }).catch(() => {});
 const find = (name, game) => [game && `${game}/${name}.mp3`, `common/${name}.mp3`].find(f => f && audio.has(f));
 let AC = null, master = null, NB = null;
@@ -1562,7 +1543,6 @@ function resume() {
   else tryPlayer();
 }
 function tryPlayer() {
-  if (AS === 'tv') return $('#hostBtn').click();
   const saved = store.get('pl:player'), code = ($('#code').value || '').toUpperCase();
   if (saved && (!code || code === saved.code)) join(saved.code, saved.name, true);
   else if (code) $('#name').focus();
@@ -1682,7 +1662,7 @@ function renderHost(st) {
 
   if (st.phase === 'menu') {
     stage.append(h('div', { class: 'menu' },
-      h('aside', {}, qrCard(st), h('p', { class: 'sub' }, 'Scan to join. Everyone stays in the room between games.'), h('button', { class: 'btn ghost', onclick: () => s.emit('host:bot') }, 'Add a test bot'), credits()),
+      h('aside', {}, qrCard(st), h('p', { class: 'sub' }, 'Scan to join. Everyone stays in the room between games.'), credits()),
       h('div', { style: 'display:grid;gap:18px' },
         h('div', { class: 'pickhead' }, h('h2', {}, words('Tonight\'s lineup')), h('span', { class: 'sub' }, `${st.players.filter(p => p.connected).length} players ready`)),
         h('div', { class: 'games' }, st.games.map((x, i) => h('button', { class: 'gcard', 'data-theme': x.id, style: `animation-delay:${i * 70}ms`, onclick: () => s.emit('host:pick', x.id), 'aria-label': `${x.title}, like ${x.like}`, title: x.blurb },
@@ -1700,7 +1680,6 @@ function renderHost(st) {
         h('p', { class: 'sub rise', style: 'animation-delay:.2s' }, g.rules),
         h('div', { class: 'row rise', style: 'animation-delay:.3s' },
           h('button', { class: 'btn', disabled: short > 0, onclick: () => s.emit('host:start') }, 'Start the game'),
-          h('button', { class: 'btn ghost', onclick: () => s.emit('host:bot') }, 'Add a test bot'),
           h('button', { class: 'btn ghost', onclick: () => s.emit('host:menu') }, 'Change game')),
         short ? h('p', { class: 'sub' }, `Need ${short} more player${short > 1 ? 's' : ''}.`) : null)));
   } else if (st.phase === 'end') {
