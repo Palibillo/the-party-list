@@ -95,7 +95,7 @@ const GAMES = {
           });
           await g.show({ kind: 'reveal', prompt: q.text, layout: ans.length === 2 ? 'duel' : null, items, banner, cue: banner ? 'zinger' : 'reveal', meme: banner ? 'boom' : (total > 1 && items.some(x => !x.votes.length) ? 'fail' : null) }, 7);
         }
-        await g.show({ kind: 'scores', cue: 'points', vo: 'scores' }, 7);
+        await g.show({ kind: 'scores', cue: 'points', vo: 'scores' }, 10);
       }
       const [prompt] = g.pick('zingerFinal', C.zingerFinal, 1);
       await writeAndVote(g, { prompt, title: 'Final round', sub: 'Everyone answers the same prompt. Votes are worth 300.', label: 'Final prompt', voteLabel: 'Vote for your favourite', perVote: 300, cueWin: 'zinger', vo: 'final' });
@@ -109,7 +109,7 @@ const GAMES = {
     async run(g) {
       const facts = g.pick('bluff', C.bluff, 6);
       for (const [i, f] of facts.entries()) {
-        if (i === 3) { await g.show({ kind: 'scores', cue: 'points', vo: 'scores' }, 6); await g.show({ kind: 'title', title: 'Round 2', sub: 'Everything is worth double now.', vo: 'round2' }, 4); }
+        if (i === 3) { await g.show({ kind: 'scores', cue: 'points', vo: 'scores' }, 10); await g.show({ kind: 'title', title: 'Round 2', sub: 'Everything is worth double now.', vo: 'round2' }, 4); }
         const live = g.live();
         await bluffRound(g, { prompt: f.q, truth: f.a, mult: i < 3 ? 1 : 2, writers: live, choosers: live, writeLabel: 'Write a lie that sounds true', writeSub: 'Write a believable lie on your phone' });
       }
@@ -132,7 +132,7 @@ const GAMES = {
           const others = g.live().filter(p => p.id !== d.pid);
           await bluffRound(g, { prompt: 'What is this drawing?', image: d.img, truth: d.truth, artist: d.pid, writers: others, choosers: others, writeLabel: 'Write a fake title', writeSub: 'Write a title that will fool everyone' });
         }
-        await g.show({ kind: 'scores', cue: 'points', vo: 'scores' }, 6);
+        await g.show({ kind: 'scores', cue: 'points', vo: 'scores' }, 10);
       }
     },
   },
@@ -169,7 +169,7 @@ const GAMES = {
         const items = accused.map(k => ({ text: g.name(k), tag: k === c.pid ? `GUILTY · letter ${letter[c.pid]}` : 'Innocent', votes: votersOf(votes, k).map(g.name), win: k === c.pid, pts: k === c.pid ? wrong * 150 : 0 }))
           .sort((a, b) => (b.win ? 1 : 0) - (a.win ? 1 : 0));
         await g.show({ kind: 'reveal', title: `Case file #${i + 1}`, prompt, image: img, layout: 'list', items, banner: right.length ? `${right.length} detective${right.length > 1 ? 's' : ''} cracked it` : 'The culprit got away!', cue: right.length ? 'caught' : 'fooled', meme: !right.length ? 'fail' : !wrong && right.length > 1 ? 'boom' : null }, 8);
-        if (i === 3 && cases.length > 5) await g.show({ kind: 'scores', cue: 'points', vo: 'scores' }, 6);
+        if (i === 3 && cases.length > 5) await g.show({ kind: 'scores', cue: 'points', vo: 'scores' }, 10);
       }
     },
   },
@@ -193,7 +193,7 @@ const GAMES = {
         winners.forEach(w => g.award(w, 100));
         const items = Object.keys(counts).map(k => ({ text: g.name(k), votes: votersOf(votes, k).map(g.name), win: winners.includes(k), pts: winners.includes(k) ? 100 : 0 })).sort((a, b) => b.votes.length - a.votes.length);
         await g.show({ kind: 'reveal', prompt, items, banner: winners.length ? `${winners.map(g.name).join(' & ')}, it's you!` : 'Nobody voted?!', cue: 'drumroll', meme: winners.length === 1 && top === Object.keys(votes).length && top > 2 ? 'boom' : null }, 7);
-        if (i === 3) await g.show({ kind: 'scores', cue: 'points', vo: 'scores' }, 6);
+        if (i === 3) await g.show({ kind: 'scores', cue: 'points', vo: 'scores' }, 10);
       }
     },
   },
@@ -220,7 +220,7 @@ const GAMES = {
           const perfect = tot > 1 && yes === no;
           await g.show({ kind: 'reveal', prompt: full, items: [{ text: `${yes} yes · ${no} no`, owner: p.name, pts, bar: { yes, no }, votes: [], win: perfect }], banner: perfect ? 'Perfect split!' : null, cue: perfect ? 'split' : 'reveal', meme: perfect ? 'win' : tot > 1 && !pts ? 'fail' : null }, 6);
         }
-        await g.show({ kind: 'scores', cue: 'points', vo: 'scores' }, 6);
+        await g.show({ kind: 'scores', cue: 'points', vo: 'scores' }, 10);
       }
     },
   },
@@ -245,7 +245,7 @@ const GAMES = {
           return { text: o.text, votes: vs.map(g.name), win: o.right, tag: o.right ? 'CORRECT' : null };
         });
         await g.show({ kind: 'reveal', title: `Question ${i + 1} of ${qs.length} · ${lv.tag}`, prompt: q.q, layout: 'list', items, cue: votersOf(votes, right.key).length ? 'correct' : 'wrong', meme: !votersOf(votes, right.key).length && Object.keys(votes).length ? 'fail' : null }, 5);
-        if (i === 3 || i === 6) await g.show({ kind: 'scores', cue: 'points', vo: 'scores' }, 6);
+        if (i === 3 || i === 6) await g.show({ kind: 'scores', cue: 'points', vo: 'scores' }, 10);
         if (i === 3 || i === 6) await g.show({ kind: 'title', title: i === 3 ? 'Level up: Medium' : 'Final level: Hard', sub: i === 3 ? 'Medium questions are worth 750 points.' : 'Hard questions are worth 1,000 points. Good luck!' }, 4);
       }
     },
@@ -264,7 +264,7 @@ const GAMES = {
           title: last ? 'Final dream' : `Word ${i + 1}`, sub: last ? 'Write a sentence that uses the word.' : 'Write a definition for this word.',
           label: last ? 'Your sentence' : 'Your definition', voteLabel: 'Vote for the best one', max: 90, perVote: 200 * (last ? 2 : 1), vo: last ? 'final' : null,
         });
-        if (!last) await g.show({ kind: 'scores', cue: 'points', vo: 'scores' }, 5);
+        if (!last) await g.show({ kind: 'scores', cue: 'points', vo: 'scores' }, 10);
       }
     },
   },
@@ -287,7 +287,7 @@ const GAMES = {
         groups.forEach(x => x.who.forEach(p => g.award(p, (x.who.length - 1) * 100)));
         const all = groups.length === 1 && groups[0].who.length > 1;
         await g.show({ kind: 'reveal', prompt: q, items: groups.map(x => ({ text: x.text, votes: x.who.map(g.name), pts: (x.who.length - 1) * 100, win: x.who.length > 1 && x === groups[0] })), banner: all ? 'MIND MELD! Everyone matched' : null, cue: groups[0]?.who.length > 1 ? 'match' : 'reveal', meme: all ? 'win' : groups.length > 2 && groups.every(x => x.who.length === 1) ? 'fail' : null }, 7);
-        if (i === 3) await g.show({ kind: 'scores', cue: 'points', vo: 'scores' }, 6);
+        if (i === 3) await g.show({ kind: 'scores', cue: 'points', vo: 'scores' }, 10);
       }
     },
   },
@@ -311,7 +311,7 @@ const GAMES = {
           return { text: x.v.toLocaleString(), owner: g.name(x.pid), pts, tag: x.d === 0 ? 'BULLSEYE' : `off by ${x.d.toLocaleString()}`, win: place === 0 };
         });
         await g.show({ kind: 'reveal', title: `The answer is ${q.a.toLocaleString()}`, prompt: q.q, layout: 'list', items, banner: guesses[0]?.d === 0 ? 'BULLSEYE!' : null, cue: 'reveal', meme: guesses[0]?.d === 0 ? 'win' : null }, 7);
-        if (i === 3) await g.show({ kind: 'scores', cue: 'points', vo: 'scores' }, 6);
+        if (i === 3) await g.show({ kind: 'scores', cue: 'points', vo: 'scores' }, 10);
       }
     },
   },
@@ -358,7 +358,7 @@ const GAMES = {
           prompt: `${letters}  ·  ${cats[i]}`, title: `Round ${i + 1}: ${n} letters`, sub: `Each word must start with ${letters}`,
           label: `${cats[i]}: one word per letter`, voteLabel: 'Vote for the best one', max: 80, perVote: 200 * (i + 1), secs: 70,
         });
-        if (i < 2) await g.show({ kind: 'scores', cue: 'points', vo: 'scores' }, 5);
+        if (i < 2) await g.show({ kind: 'scores', cue: 'points', vo: 'scores' }, 10);
       }
     },
   },
